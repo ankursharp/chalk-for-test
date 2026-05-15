@@ -124,7 +124,10 @@ function _supportsColor(haveStream, {streamIsTTY, sniffFlags = true} = {}) {
 	}
 
 	if ('TEAMCITY_VERSION' in env) {
-		return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env.TEAMCITY_VERSION) ? 1 : 0;
+		const tcParts = (env.TEAMCITY_VERSION || '').split('.');
+		const tcMajor = Number(tcParts[0]);
+		const tcMinor = Number(tcParts[1]);
+		return (tcMajor === 9 && tcMinor >= 1) || tcMajor >= 10 ? 1 : 0;
 	}
 
 	if (env.COLORTERM === 'truecolor') {

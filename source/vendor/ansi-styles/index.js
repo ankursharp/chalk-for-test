@@ -1,10 +1,30 @@
 const ANSI_BACKGROUND_OFFSET = 10;
 
-const wrapAnsi16 = (offset = 0) => code => `\u001B[${code + offset}m`;
+const wrapAnsi16 = (offset = 0) => code => `[${code + offset}m`;
 
-const wrapAnsi256 = (offset = 0) => code => `\u001B[${38 + offset};5;${code}m`;
+const wrapAnsi256 = (offset = 0) => code => {
+	if (!Number.isInteger(code) || code < 0 || code > 255) {
+		throw new RangeError(`Expected an integer in range [0, 255], got ${JSON.stringify(code)}`);
+	}
 
-const wrapAnsi16m = (offset = 0) => (red, green, blue) => `\u001B[${38 + offset};2;${red};${green};${blue}m`;
+	return `[${38 + offset};5;${code}m`;
+};
+
+const wrapAnsi16m = (offset = 0) => (red, green, blue) => {
+	if (!Number.isInteger(red) || red < 0 || red > 255) {
+		throw new RangeError(`Expected an integer in range [0, 255] for red, got ${JSON.stringify(red)}`);
+	}
+
+	if (!Number.isInteger(green) || green < 0 || green > 255) {
+		throw new RangeError(`Expected an integer in range [0, 255] for green, got ${JSON.stringify(green)}`);
+	}
+
+	if (!Number.isInteger(blue) || blue < 0 || blue > 255) {
+		throw new RangeError(`Expected an integer in range [0, 255] for blue, got ${JSON.stringify(blue)}`);
+	}
+
+	return `[${38 + offset};2;${red};${green};${blue}m`;
+};
 
 const styles = {
 	modifier: {
@@ -76,8 +96,8 @@ function assembleStyles() {
 	for (const [groupName, group] of Object.entries(styles)) {
 		for (const [styleName, style] of Object.entries(group)) {
 			styles[styleName] = {
-				open: `\u001B[${style[0]}m`,
-				close: `\u001B[${style[1]}m`,
+				open: `[${style[0]}m`,
+				close: `[${style[1]}m`,
 			};
 
 			group[styleName] = styles[styleName];
@@ -96,8 +116,8 @@ function assembleStyles() {
 		enumerable: false,
 	});
 
-	styles.color.close = '\u001B[39m';
-	styles.bgColor.close = '\u001B[49m';
+	styles.color.close = '[39m';
+	styles.bgColor.close = '[49m';
 
 	styles.color.ansi = wrapAnsi16();
 	styles.color.ansi256 = wrapAnsi256();

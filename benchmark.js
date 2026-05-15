@@ -1,5 +1,5 @@
-/* globals suite, bench */
-import chalk from './index.js';
+import { bench, group, run } from 'mitata';
+import chalk from './source/index.js';
 
 suite('chalk', () => {
 	const chalkRed = chalk.red;
